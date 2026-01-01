@@ -6,7 +6,6 @@ import (
 
 	"feynmem/internal/services"
 
-	"github.com/gin-contrib/sessions"
 	"github.com/gin-gonic/gin"
 )
 
@@ -29,59 +28,6 @@ func (h *KnowledgeHandler) getUserID(c *gin.Context) int64 {
 	return userID.(int64)
 }
 
-// ShowListPage 显示知识点列表页
-func (h *KnowledgeHandler) ShowListPage(c *gin.Context) {
-	userID := h.getUserID(c)
-	session := sessions.Default(c)
-
-	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
-	category := c.Query("category")
-	statusStr := c.Query("status")
-
-	var status int16 = -1
-	if statusStr != "" {
-		s, _ := strconv.Atoi(statusStr)
-		status = int16(s)
-	}
-
-	kps, total, err := h.knowledgeService.List(userID, category, status, page, 20)
-	if err != nil {
-		c.HTML(http.StatusInternalServerError, "error.html", gin.H{
-			"Error": err.Error(),
-		})
-		return
-	}
-
-	categories, _ := h.knowledgeService.GetCategories(userID)
-	stats, _ := h.knowledgeService.GetStats(userID)
-
-	c.HTML(http.StatusOK, "base", gin.H{
-		"Title":      "知识点管理 - FeynMem",
-		"Nickname":   session.Get("nickname"),
-		"Knowledge":  kps,
-		"Total":      total,
-		"Page":       page,
-		"Categories": categories,
-		"Stats":      stats,
-		"Category":   category,
-		"Status":     statusStr,
-	})
-}
-
-// ShowCreatePage 显示添加知识点页面
-func (h *KnowledgeHandler) ShowCreatePage(c *gin.Context) {
-	session := sessions.Default(c)
-	userID := h.getUserID(c)
-
-	categories, _ := h.knowledgeService.GetCategories(userID)
-
-	c.HTML(http.StatusOK, "base", gin.H{
-		"Title":      "添加知识点 - FeynMem",
-		"Nickname":   session.Get("nickname"),
-		"Categories": categories,
-	})
-}
-
 // Create 创建知识点
 func (h *KnowledgeHandler) Create(c *gin.Context) {
 	userID := h.getUserID(c)
@@ -99,53 +45,6 @@ func (h *KnowledgeHandler) Create(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"success": true, "id": kp.ID})
-}
-
-// ShowDetailPage 显示知识点详情页
-func (h *KnowledgeHandler) ShowDetailPage(c *gin.Context) {
-	userID := h.getUserID(c)
-	session := sessions.Default(c)
-
-	id, _ := strconv.ParseInt(c.Param("id"), 10, 64)
-
-	kp, err := h.knowledgeService.GetByID(id, userID)
-	if err != nil {
-		c.HTML(http.StatusNotFound, "error.html", gin.H{
-			"Error": err.Error(),
-		})
-		return
-	}
-
-	c.HTML(http.StatusOK, "base", gin.H{
-		"Title":     kp.Title + " - FeynMem",
-		"Nickname":  session.Get("nickname"),
-		"Knowledge": kp,
-	})
-}
-
-// ShowEditPage 显示编辑知识点页面
-func (h *KnowledgeHandler) ShowEditPage(c *gin.Context) {
-	userID := h.getUserID(c)
-	session := sessions.Default(c)
-
-	id, _ := strconv.ParseInt(c.Param("id"), 10, 64)
-
-	kp, err := h.knowledgeService.GetByID(id, userID)
-	if err != nil {
-		c.HTML(http.StatusNotFound, "error.html", gin.H{
-			"Error": err.Error(),
-		})
-		return
-	}
-
-	categories, _ := h.knowledgeService.GetCategories(userID)
-
-	c.HTML(http.StatusOK, "base", gin.H{
-		"Title":      "编辑知识点 - FeynMem",
-		"Nickname":   session.Get("nickname"),
-		"Knowledge":  kp,
-		"Categories": categories,
-	})
 }
 
 // Update 更新知识点

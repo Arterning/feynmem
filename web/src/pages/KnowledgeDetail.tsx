@@ -113,8 +113,11 @@ export default function KnowledgeDetail() {
   };
 
   const renderMaterial = (material: Material) => {
-    const isImage = material.material_type === 'image';
-    const isPDF = material.material_type === 'pdf';
+    // 支持通过 material_type 或 mime_type 判断类型
+    const isImage = material.material_type === 'image' ||
+                    (material.mime_type && material.mime_type.startsWith('image/'));
+    const isPDF = material.material_type === 'pdf' ||
+                  material.mime_type === 'application/pdf';
     const isURL = material.material_type === 'url';
     const isText = material.material_type === 'text';
 
@@ -142,7 +145,7 @@ export default function KnowledgeDetail() {
 
         {isImage && material.file_path && (
           <img
-            src={`http://localhost:8080${material.file_path}`}
+            src={`http://localhost:8080/${material.file_path}`}
             alt={material.file_name || 'Image'}
             className="w-full rounded-lg"
           />
@@ -185,13 +188,14 @@ export default function KnowledgeDetail() {
         {!isImage && !isPDF && !isURL && !isText && material.file_path && (
           <a
             href={`http://localhost:8080${material.file_path}`}
-            download
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
           >
             <svg className="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
             </svg>
-            下载文件
+            查看/下载文件
           </a>
         )}
       </div>

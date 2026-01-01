@@ -7,7 +7,6 @@ import (
 	"feynmem/config"
 	"feynmem/internal/services"
 
-	"github.com/gin-contrib/sessions"
 	"github.com/gin-gonic/gin"
 )
 
@@ -28,34 +27,6 @@ func NewFeynmanHandler(cfg *config.Config) *FeynmanHandler {
 func (h *FeynmanHandler) getUserID(c *gin.Context) int64 {
 	userID, _ := c.Get("user_id")
 	return userID.(int64)
-}
-
-// ShowFeynmanPage 显示费曼复述页面
-func (h *FeynmanHandler) ShowFeynmanPage(c *gin.Context) {
-	userID := h.getUserID(c)
-	session := sessions.Default(c)
-
-	kpID, _ := strconv.ParseInt(c.Param("id"), 10, 64)
-
-	// 获取知识点信息
-	kp, err := h.knowledgeService.GetByID(kpID, userID)
-	if err != nil {
-		c.HTML(http.StatusNotFound, "error.html", gin.H{
-			"Error": err.Error(),
-		})
-		return
-	}
-
-	// 获取历史复述记录
-	explanations, _ := h.feynmanService.GetByKnowledgePoint(kpID, userID)
-
-	c.HTML(http.StatusOK, "base", gin.H{
-		"Title":        "费曼复述 - " + kp.Title,
-		"Nickname":     session.Get("nickname"),
-		"Knowledge":    kp,
-		"Explanations": explanations,
-		"AIConfigured": h.cfg.AI.APIKey != "",
-	})
 }
 
 // CreateExplanation 创建复述并分析
@@ -87,32 +58,6 @@ func (h *FeynmanHandler) CreateExplanation(c *gin.Context) {
 	})
 }
 
-// ShowExplanationDetail 显示复述详情
-func (h *FeynmanHandler) ShowExplanationDetail(c *gin.Context) {
-	userID := h.getUserID(c)
-	session := sessions.Default(c)
-
-	id, _ := strconv.ParseInt(c.Param("id"), 10, 64)
-
-	explanation, err := h.feynmanService.GetByID(id, userID)
-	if err != nil {
-		c.HTML(http.StatusNotFound, "error.html", gin.H{
-			"Error": err.Error(),
-		})
-		return
-	}
-
-	// 获取知识点信息
-	kp, _ := h.knowledgeService.GetByID(explanation.KnowledgePointID, userID)
-
-	c.HTML(http.StatusOK, "base", gin.H{
-		"Title":       "复述详情 - FeynMem",
-		"Nickname":    session.Get("nickname"),
-		"Explanation": explanation,
-		"Knowledge":   kp,
-	})
-}
-
 // DeleteExplanation 删除复述记录
 func (h *FeynmanHandler) DeleteExplanation(c *gin.Context) {
 	userID := h.getUserID(c)
@@ -124,25 +69,4 @@ func (h *FeynmanHandler) DeleteExplanation(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"success": true})
-}
-
-// ShowHistoryPage 显示复述历史列表
-func (h *FeynmanHandler) ShowHistoryPage(c *gin.Context) {
-	userID := h.getUserID(c)
-	session := sessions.Default(c)
-
-	// 获取最近的复述记录
-	explanations, err := h.feynmanService.GetRecentExplanations(userID, 50)
-	if err != nil {
-		c.HTML(http.StatusInternalServerError, "error.html", gin.H{
-			"Error": err.Error(),
-		})
-		return
-	}
-
-	c.HTML(http.StatusOK, "base", gin.H{
-		"Title":        "复述历史 - FeynMem",
-		"Nickname":     session.Get("nickname"),
-		"Explanations": explanations,
-	})
 }

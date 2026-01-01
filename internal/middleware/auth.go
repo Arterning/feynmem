@@ -13,27 +13,12 @@ func AuthRequired() gin.HandlerFunc {
 		userID := session.Get("user_id")
 
 		if userID == nil {
-			c.Redirect(http.StatusFound, "/login")
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "未登录"})
 			c.Abort()
 			return
 		}
 
 		c.Set("user_id", userID)
-		c.Next()
-	}
-}
-
-func AlreadyLoggedIn() gin.HandlerFunc {
-	return func(c *gin.Context) {
-		session := sessions.Default(c)
-		userID := session.Get("user_id")
-
-		if userID != nil {
-			c.Redirect(http.StatusFound, "/")
-			c.Abort()
-			return
-		}
-
 		c.Next()
 	}
 }

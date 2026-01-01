@@ -38,6 +38,15 @@ func (s *MaterialService) CreateFromFile(kpID, userID int64, file *multipart.Fil
 		return nil, err
 	}
 
+	// 根据 MIME 类型检测实际的素材类型
+	mimeType := file.Header.Get("Content-Type")
+	detectedType := detectMaterialType(mimeType, filepath.Ext(file.Filename))
+
+	// 如果传入的 materialType 不是具体类型（如 "file"），则使用检测到的类型
+	if materialType == "" || materialType == "file" {
+		materialType = detectedType
+	}
+
 	// 生成文件名
 	filename := time.Now().Format("20060102150405") + "_" + filepath.Base(file.Filename)
 
@@ -69,10 +78,10 @@ func (s *MaterialService) CreateFromFile(kpID, userID int64, file *multipart.Fil
 	material := &models.KnowledgeMaterial{
 		KnowledgePointID: kpID,
 		MaterialType:     materialType,
-		FilePath:         filePath,
+		FilePath:         "/" + filepath.ToSlash(filePath), // 确保路径以 / 开头并使用正斜杠
 		FileName:         file.Filename,
 		FileSize:         file.Size,
-		MimeType:         file.Header.Get("Content-Type"),
+		MimeType:         mimeType,
 	}
 
 	if err := database.DB.Create(material).Error; err != nil {
@@ -82,6 +91,41 @@ func (s *MaterialService) CreateFromFile(kpID, userID int64, file *multipart.Fil
 	}
 
 	return material, nil
+}
+
+// detectMaterialType 根据 MIME 类型和文件扩展名检测素材类型
+func detectMaterialType(mimeType, ext string) string {
+	// 首先根据 MIME 类型判断
+	switch {
+	case len(mimeType) > 0:
+		if len(mimeType) >= 5 && mimeType[:5] == "image" {
+			return models.MaterialTypeImage
+		}
+		if mimeType == "application/pdf" {
+			return models.MaterialTypePDF
+		}
+		if len(mimeType) >= 5 && mimeType[:5] == "audio" {
+			return models.MaterialTypeAudio
+		}
+		if len(mimeType) >= 5 && mimeType[:5] == "video" {
+			return models.MaterialTypeVideo
+		}
+	}
+
+	// 如果 MIME 类型判断失败，根据扩展名判断
+	ext = filepath.Ext(ext)
+	switch ext {
+	case ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".svg":
+		return models.MaterialTypeImage
+	case ".pdf":
+		return models.MaterialTypePDF
+	case ".mp3", ".wav", ".ogg", ".m4a", ".flac":
+		return models.MaterialTypeAudio
+	case ".mp4", ".avi", ".mov", ".wmv", ".flv", ".webm":
+		return models.MaterialTypeVideo
+	default:
+		return "file" // 其他类型
+	}
 }
 
 func (s *MaterialService) CreateFromText(kpID, userID int64, content string) (*models.KnowledgeMaterial, error) {
