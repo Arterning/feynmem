@@ -164,23 +164,29 @@ func (s *KnowledgeService) GetCategories(userID int64) ([]string, error) {
 func (s *KnowledgeService) GetStats(userID int64) (map[string]int64, error) {
 	stats := make(map[string]int64)
 
+	var total, learning, mastered, needReview int64
+
 	// 总数
-	database.DB.Model(&models.KnowledgePoint{}).Where("user_id = ?", userID).Count(&stats["total"])
+	database.DB.Model(&models.KnowledgePoint{}).Where("user_id = ?", userID).Count(&total)
+	stats["total"] = total
 
 	// 学习中
 	database.DB.Model(&models.KnowledgePoint{}).
 		Where("user_id = ? AND status = ?", userID, models.KnowledgeStatusLearning).
-		Count(&stats["learning"])
+		Count(&learning)
+	stats["learning"] = learning
 
 	// 已掌握
 	database.DB.Model(&models.KnowledgePoint{}).
 		Where("user_id = ? AND status = ?", userID, models.KnowledgeStatusMastered).
-		Count(&stats["mastered"])
+		Count(&mastered)
+	stats["mastered"] = mastered
 
 	// 需加强
 	database.DB.Model(&models.KnowledgePoint{}).
 		Where("user_id = ? AND status = ?", userID, models.KnowledgeStatusNeedReview).
-		Count(&stats["need_review"])
+		Count(&needReview)
+	stats["need_review"] = needReview
 
 	return stats, nil
 }

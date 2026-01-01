@@ -30,6 +30,77 @@ func SetupRouter(cfg *config.Config) *gin.Engine {
 			b, _ := json.Marshal(v)
 			return template.JS(b)
 		},
+		"mul": func(a, b interface{}) float64 {
+			var aFloat, bFloat float64
+			switch v := a.(type) {
+			case float64:
+				aFloat = v
+			case *float64:
+				if v != nil {
+					aFloat = *v
+				}
+			case int:
+				aFloat = float64(v)
+			case int64:
+				aFloat = float64(v)
+			}
+			switch v := b.(type) {
+			case float64:
+				bFloat = v
+			case int:
+				bFloat = float64(v)
+			case int64:
+				bFloat = float64(v)
+			}
+			return aFloat * bFloat
+		},
+		"sub": func(a, b interface{}) float64 {
+			var aFloat, bFloat float64
+			switch v := a.(type) {
+			case float64:
+				aFloat = v
+			case int:
+				aFloat = float64(v)
+			case int64:
+				aFloat = float64(v)
+			}
+			switch v := b.(type) {
+			case float64:
+				bFloat = v
+			case *float64:
+				if v != nil {
+					bFloat = *v
+				}
+			case int:
+				bFloat = float64(v)
+			case int64:
+				bFloat = float64(v)
+			}
+			return aFloat - bFloat
+		},
+		"lt": func(a, b interface{}) bool {
+			var aFloat, bFloat float64
+			switch v := a.(type) {
+			case float64:
+				aFloat = v
+			case *float64:
+				if v != nil {
+					aFloat = *v
+				}
+			case int:
+				aFloat = float64(v)
+			}
+			switch v := b.(type) {
+			case float64:
+				bFloat = v
+			case int:
+				bFloat = float64(v)
+			}
+			return aFloat < bFloat
+		},
+		"eq": func(a, b interface{}) bool {
+			return a == b
+		},
 	})
 
 	// 加载 HTML 模板
@@ -43,6 +114,7 @@ func SetupRouter(cfg *config.Config) *gin.Engine {
 	authHandler := handlers.NewAuthHandler()
 	homeHandler := handlers.NewHomeHandler()
 	knowledgeHandler := handlers.NewKnowledgeHandler()
+	feynmanHandler := handlers.NewFeynmanHandler(cfg)
 
 	// 公开路由（无需认证）
 	public := r.Group("/")
@@ -66,6 +138,10 @@ func SetupRouter(cfg *config.Config) *gin.Engine {
 		protected.GET("/knowledge/create", knowledgeHandler.ShowCreatePage)
 		protected.GET("/knowledge/:id", knowledgeHandler.ShowDetailPage)
 		protected.GET("/knowledge/:id/edit", knowledgeHandler.ShowEditPage)
+		protected.GET("/knowledge/:id/feynman", feynmanHandler.ShowFeynmanPage)
+
+		// 费曼复述页面路由
+		protected.GET("/feynman/history", feynmanHandler.ShowHistoryPage)
 	}
 
 	// API 路由
@@ -85,6 +161,10 @@ func SetupRouter(cfg *config.Config) *gin.Engine {
 		api.POST("/concepts", knowledgeHandler.CreateConcept)
 		api.PUT("/concepts/:conceptId", knowledgeHandler.UpdateConcept)
 		api.DELETE("/concepts/:conceptId", knowledgeHandler.DeleteConcept)
+
+		// 费曼复述 API
+		api.POST("/feynman/explain", feynmanHandler.CreateExplanation)
+		api.DELETE("/feynman/:id", feynmanHandler.DeleteExplanation)
 	}
 
 	return r

@@ -39,7 +39,6 @@ func (s *MaterialService) CreateFromFile(kpID, userID int64, file *multipart.Fil
 	}
 
 	// 生成文件名
-	ext := filepath.Ext(file.Filename)
 	filename := time.Now().Format("20060102150405") + "_" + filepath.Base(file.Filename)
 
 	// 创建上传目录

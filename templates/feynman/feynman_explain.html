@@ -1,0 +1,328 @@
+{{ define "content" }}
+{{ template "navbar" . }}
+
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-6">
+        <div class="flex items-center gap-2 text-sm text-gray-600 mb-2">
+            <a href="/knowledge" class="hover:text-indigo-600">知识点</a>
+            <span>/</span>
+            <a href="/knowledge/{{ .Knowledge.ID }}" class="hover:text-indigo-600">{{ .Knowledge.Title }}</a>
+            <span>/</span>
+            <span class="text-gray-900">费曼复述</span>
+        </div>
+        <h2 class="text-3xl font-bold text-gray-900">费曼复述</h2>
+        <p class="text-gray-600 mt-1">用你自己的话解释这个知识点，就像在教一个完全不懂的人</p>
+    </div>
+
+    {{ if not .AIConfigured }}
+    <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-6 rounded">
+        <div class="flex">
+            <svg class="h-5 w-5 text-yellow-500 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+            </svg>
+            <div>
+                <p class="text-sm text-yellow-700">AI 分析功能未配置。请在 .env 文件中配置 AI API Key 以启用简化度检测功能。</p>
+                <p class="text-xs text-yellow-600 mt-1">你仍然可以记录复述内容，但不会进行自动分析。</p>
+            </div>
+        </div>
+    </div>
+    {{ end }}
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Main Area -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- 原始知识点 -->
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">📚 原始知识点</h3>
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <h4 class="font-semibold text-gray-900 mb-2">{{ .Knowledge.Title }}</h4>
+                    {{ if .Knowledge.Description }}
+                    <p class="text-gray-700 mb-3">{{ .Knowledge.Description }}</p>
+                    {{ end }}
+                    {{ if .Knowledge.OriginalContent }}
+                    <div class="mt-3 pt-3 border-t border-gray-200">
+                        <pre class="whitespace-pre-wrap text-sm text-gray-700">{{ .Knowledge.OriginalContent }}</pre>
+                    </div>
+                    {{ end }}
+                </div>
+            </div>
+
+            <!-- 复述输入区 -->
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">✍️ 用你自己的话解释</h3>
+
+                <form id="feynmanForm">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            请用最简单的语言解释上面的知识点，想象你在向一个小学生或完全不懂这个领域的人讲解
+                        </label>
+                        <textarea id="explanationText" rows="10" required
+                                  class="w-full rounded-lg border-gray-300 focus:ring-indigo-500 focus:border-indigo-500"
+                                  placeholder="开始用你自己的话解释...
+
+提示：
+- 避免使用专业术语，如果必须使用，请解释它的含义
+- 使用日常生活中的类比和例子
+- 用简单的句子，避免复杂的从句
+- 就像在和朋友聊天一样自然"></textarea>
+                        <p class="text-sm text-gray-500 mt-1">最少 10 个字符</p>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <button type="submit" id="submitBtn"
+                                class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors flex items-center gap-2">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            提交并分析
+                        </button>
+                        <div id="loadingIndicator" class="hidden flex items-center gap-2 text-gray-600">
+                            <svg class="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            <span>AI 正在分析中...</span>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- 分析结果 -->
+                <div id="analysisResult" class="hidden mt-6 pt-6 border-t border-gray-200">
+                    <h4 class="text-lg font-semibold text-gray-900 mb-4">🤖 AI 分析结果</h4>
+
+                    <!-- 复杂度评分 -->
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium text-gray-700">简化程度</span>
+                            <span id="scoreValue" class="text-sm font-semibold"></span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-3">
+                            <div id="scoreBar" class="h-3 rounded-full transition-all duration-500"></div>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">越绿越通俗易懂，越红越复杂晦涩</p>
+                    </div>
+
+                    <!-- 总体评价 -->
+                    <div id="overallFeedback" class="mb-6 p-4 rounded-lg"></div>
+
+                    <!-- 做得好的地方 -->
+                    <div id="positiveSection" class="mb-6">
+                        <h5 class="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                            <span class="text-green-500">✓</span> 做得好的地方
+                        </h5>
+                        <ul id="positiveList" class="space-y-1"></ul>
+                    </div>
+
+                    <!-- 专业术语 -->
+                    <div id="termsSection" class="mb-6">
+                        <h5 class="font-semibold text-gray-900 mb-2">🔍 识别到的专业术语</h5>
+                        <div id="termsList" class="flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <!-- 改进建议 -->
+                    <div id="suggestionsSection" class="mb-6">
+                        <h5 class="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                            <span class="text-indigo-500">💡</span> 改进建议
+                        </h5>
+                        <ul id="suggestionsList" class="space-y-2"></ul>
+                    </div>
+
+                    <div class="flex gap-3 pt-4 border-t">
+                        <button onclick="resetForm()" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                            再试一次
+                        </button>
+                        <a href="/knowledge/{{ .Knowledge.ID }}" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
+                            返回知识点
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="space-y-6">
+            <!-- 费曼学习法提示 -->
+            <div class="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-lg p-6 border border-purple-100">
+                <h3 class="text-lg font-semibold text-gray-900 mb-3">💡 费曼学习法</h3>
+                <div class="space-y-3 text-sm text-gray-700">
+                    <div class="flex items-start gap-2">
+                        <span class="font-semibold text-indigo-600">1.</span>
+                        <p>选择一个概念</p>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <span class="font-semibold text-indigo-600">2.</span>
+                        <p>用简单的语言解释</p>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <span class="font-semibold text-indigo-600">3.</span>
+                        <p>发现理解上的漏洞</p>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <span class="font-semibold text-indigo-600">4.</span>
+                        <p>回顾并简化</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 历史记录 -->
+            {{ if .Explanations }}
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">📝 历史复述</h3>
+                <div class="space-y-3">
+                    {{ range .Explanations }}
+                    <div class="p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs text-gray-500">{{ .CreatedAt.Format "01-02 15:04" }}</span>
+                            {{ if .IsSimpleEnough }}
+                            {{ if .IsSimpleEnough }}
+                            <span class="px-2 py-0.5 text-xs bg-green-100 text-green-800 rounded">通俗易懂</span>
+                            {{ else }}
+                            <span class="px-2 py-0.5 text-xs bg-yellow-100 text-yellow-800 rounded">可改进</span>
+                            {{ end }}
+                            {{ end }}
+                        </div>
+                        <p class="text-sm text-gray-700 line-clamp-2">{{ .ExplanationText }}</p>
+                        {{ if .ComplexityScore }}
+                        <div class="mt-2 text-xs text-gray-500">
+                            简化度：{{ printf "%.0f" (mul (sub 1 .ComplexityScore) 100) }}%
+                        </div>
+                        {{ end }}
+                    </div>
+                    {{ end }}
+                </div>
+                <a href="/feynman/history" class="block mt-4 text-sm text-indigo-600 hover:text-indigo-700 text-center">
+                    查看全部历史 →
+                </a>
+            </div>
+            {{ end }}
+        </div>
+    </div>
+</div>
+
+<script>
+const knowledgeId = {{ .Knowledge.ID }};
+
+$('#feynmanForm').on('submit', function(e) {
+    e.preventDefault();
+
+    const explanationText = $('#explanationText').val().trim();
+    if (explanationText.length < 10) {
+        alert('复述内容至少需要 10 个字符');
+        return;
+    }
+
+    // 显示加载状态
+    $('#submitBtn').prop('disabled', true);
+    $('#loadingIndicator').removeClass('hidden');
+    $('#analysisResult').addClass('hidden');
+
+    $.ajax({
+        url: '/api/feynman/explain',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+            knowledge_point_id: knowledgeId,
+            explanation_text: explanationText
+        }),
+        success: function(response) {
+            if (response.success) {
+                displayAnalysis(response);
+            } else {
+                alert('提交失败：' + response.error);
+            }
+        },
+        error: function(xhr) {
+            const error = xhr.responseJSON ? xhr.responseJSON.error : '提交失败，请稍后重试';
+            alert(error);
+        },
+        complete: function() {
+            $('#submitBtn').prop('disabled', false);
+            $('#loadingIndicator').addClass('hidden');
+        }
+    });
+});
+
+function displayAnalysis(data) {
+    const score = data.complexity_score;
+    const isSimple = data.is_simple_enough;
+
+    // 显示评分
+    const percentage = Math.round((1 - score) * 100);
+    $('#scoreValue').text(percentage + '% 通俗易懂');
+
+    // 设置进度条颜色
+    const $bar = $('#scoreBar');
+    $bar.css('width', percentage + '%');
+    if (score < 0.3) {
+        $bar.removeClass('bg-yellow-500 bg-red-500').addClass('bg-green-500');
+    } else if (score < 0.6) {
+        $bar.removeClass('bg-green-500 bg-red-500').addClass('bg-yellow-500');
+    } else {
+        $bar.removeClass('bg-green-500 bg-yellow-500').addClass('bg-red-500');
+    }
+
+    // 总体评价
+    const feedbackClass = isSimple ? 'bg-green-50 border-green-200' : 'bg-yellow-50 border-yellow-200';
+    const feedbackIcon = isSimple ? '🎉' : '💪';
+    $('#overallFeedback').removeClass('bg-green-50 bg-yellow-50 border-green-200 border-yellow-200')
+        .addClass(feedbackClass + ' border')
+        .html(`<p class="text-gray-800"><span class="text-2xl mr-2">${feedbackIcon}</span>${data.feedback}</p>`);
+
+    // 做得好的地方
+    if (data.positive_aspects && data.positive_aspects.length > 0) {
+        $('#positiveSection').removeClass('hidden');
+        const positiveHTML = data.positive_aspects.map(p =>
+            `<li class="text-sm text-gray-700 flex items-start gap-2">
+                <span class="text-green-500 mt-0.5">•</span>
+                <span>${p}</span>
+            </li>`
+        ).join('');
+        $('#positiveList').html(positiveHTML);
+    } else {
+        $('#positiveSection').addClass('hidden');
+    }
+
+    // 专业术语
+    if (data.technical_terms && data.technical_terms.length > 0) {
+        $('#termsSection').removeClass('hidden');
+        const termsHTML = data.technical_terms.map(term =>
+            `<span class="px-3 py-1 bg-orange-100 text-orange-800 rounded-full text-sm">${term}</span>`
+        ).join('');
+        $('#termsList').html(termsHTML);
+    } else {
+        $('#termsSection').addClass('hidden');
+    }
+
+    // 改进建议
+    if (data.suggestions && data.suggestions.length > 0) {
+        $('#suggestionsSection').removeClass('hidden');
+        const suggestionsHTML = data.suggestions.map(s =>
+            `<li class="text-sm text-gray-700 flex items-start gap-2 p-2 bg-indigo-50 rounded">
+                <span class="text-indigo-500 mt-0.5">💡</span>
+                <span>${s}</span>
+            </li>`
+        ).join('');
+        $('#suggestionsList').html(suggestionsHTML);
+    } else {
+        $('#suggestionsSection').addClass('hidden');
+    }
+
+    // 显示结果
+    $('#analysisResult').removeClass('hidden');
+
+    // 滚动到结果
+    $('html, body').animate({
+        scrollTop: $('#analysisResult').offset().top - 100
+    }, 500);
+}
+
+function resetForm() {
+    $('#explanationText').val('');
+    $('#analysisResult').addClass('hidden');
+    $('html, body').animate({
+        scrollTop: $('#feynmanForm').offset().top - 100
+    }, 500);
+}
+</script>
+{{ end }}
