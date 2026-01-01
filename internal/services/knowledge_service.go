@@ -54,6 +54,13 @@ func (s *KnowledgeService) Create(userID int64, input *CreateKnowledgeInput) (*m
 		return nil, err
 	}
 
+	// 自动创建复习计划
+	reviewService := NewReviewService()
+	if err := reviewService.CreateSchedulesForKnowledge(kp.ID, userID); err != nil {
+		// 记录错误但不影响知识点创建
+		// TODO: 可以添加日志记录
+	}
+
 	return kp, nil
 }
 
@@ -142,6 +149,10 @@ func (s *KnowledgeService) Delete(id, userID int64) error {
 	if result.RowsAffected == 0 {
 		return errors.New("知识点不存在")
 	}
+
+	// 删除相关的复习计划
+	reviewService := NewReviewService()
+	reviewService.DeleteSchedulesByKnowledge(id, userID)
 
 	return nil
 }

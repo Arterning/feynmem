@@ -1,5 +1,17 @@
 import api from './axios';
 
+export interface Material {
+  id: number;
+  knowledge_point_id: number;
+  material_type: string;
+  file_path?: string;
+  file_name?: string;
+  file_size?: number;
+  url?: string;
+  text_content?: string;
+  created_at: string;
+}
+
 export interface KnowledgePoint {
   id: number;
   title: string;
@@ -12,6 +24,7 @@ export interface KnowledgePoint {
   updated_at: string;
   total_reviews: number;
   completed_reviews: number;
+  materials?: Material[];
 }
 
 export interface CreateKnowledgeData {
@@ -31,4 +44,5 @@ export const knowledgeAPI = {
   delete: (id: number) => api.delete(`/api/knowledge/${id}`),
   getStats: () => api.get('/api/knowledge/stats'),
   getCategories: () => api.get<string[]>('/api/knowledge/categories'),
+  deleteMaterial: (materialId: number) => api.delete(`/api/materials/${materialId}`),
 };

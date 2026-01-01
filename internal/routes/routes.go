@@ -128,6 +128,7 @@ func SetupRouter(cfg *config.Config) *gin.Engine {
 	homeHandler := handlers.NewHomeHandler()
 	knowledgeHandler := handlers.NewKnowledgeHandler()
 	feynmanHandler := handlers.NewFeynmanHandler(cfg)
+	reviewHandler := handlers.NewReviewHandler()
 
 	// 公开路由（无需认证）
 	public := r.Group("/")
@@ -193,6 +194,15 @@ func SetupRouter(cfg *config.Config) *gin.Engine {
 		// 费曼复述 API
 		apiAuth.POST("/feynman/explain", feynmanHandler.CreateExplanation)
 		apiAuth.DELETE("/feynman/:id", feynmanHandler.DeleteExplanation)
+
+		// 复习计划 API
+		apiAuth.GET("/review/upcoming", reviewHandler.GetUpcomingSchedules)
+		apiAuth.GET("/review/due", reviewHandler.GetDueSchedules)
+		apiAuth.GET("/review/stats", reviewHandler.GetReviewStats)
+		apiAuth.GET("/knowledge/:id/schedules", reviewHandler.GetSchedulesByKnowledge)
+		apiAuth.POST("/review/:id/complete", reviewHandler.CompleteSchedule)
+		apiAuth.POST("/review/:id/skip", reviewHandler.SkipSchedule)
+		apiAuth.POST("/review/:id/delay", reviewHandler.DelaySchedule)
 	}
 
 	return r
