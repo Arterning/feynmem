@@ -8,6 +8,7 @@ import KnowledgeDetail from './pages/KnowledgeDetail';
 import KnowledgeEdit from './pages/KnowledgeEdit';
 import ReviewManagement from './pages/ReviewManagement';
 import FeynmanExplain from './pages/FeynmanExplain';
+import Statistics from './pages/Statistics';
 
 function App() {
   return (
@@ -22,6 +23,7 @@ function App() {
         <Route path="/knowledge/:id/edit" element={<KnowledgeEdit />} />
         <Route path="/knowledge/:id/feynman" element={<FeynmanExplain />} />
         <Route path="/review" element={<ReviewManagement />} />
+        <Route path="/stats" element={<Statistics />} />
         {/* 其他路由待添加 */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
