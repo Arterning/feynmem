@@ -18,15 +18,15 @@ func NewAuthService() *AuthService {
 }
 
 type RegisterInput struct {
-	Username string `json:"username" binding:"required,min=3,max=50"`
-	Email    string `json:"email" binding:"required,email"`
-	Password string `json:"password" binding:"required,min=6"`
-	Nickname string `json:"nickname"`
+	Username string `form:"username" binding:"required,min=3,max=50"`
+	Email    string `form:"email" binding:"required,email"`
+	Password string `form:"password" binding:"required,min=6"`
+	Nickname string `form:"nickname"`
 }
 
 type LoginInput struct {
-	Email    string `json:"email" binding:"required,email"`
-	Password string `json:"password" binding:"required"`
+	Email    string `form:"email" binding:"required,email"`
+	Password string `form:"password" binding:"required"`
 }
 
 func (s *AuthService) Register(input *RegisterInput) (*models.User, error) {
