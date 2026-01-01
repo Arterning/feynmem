@@ -26,11 +26,11 @@ func main() {
 	log.Println("当前环境:", cfg.Server.Env)
 	log.Println("AI 提供商:", cfg.AI.Provider)
 
-	// 可选：自动迁移数据库表结构
-	// 注意：首次使用建议使用 SQL 脚本，后续可以使用自动迁移
-	// if err := database.AutoMigrate(); err != nil {
-	// 	log.Fatalf("数据库迁移失败: %v", err)
-	// }
+	// 自动迁移数据库表结构
+	log.Println("开始数据库表迁移...")
+	if err := database.AutoMigrate(); err != nil {
+		log.Fatalf("数据库迁移失败: %v", err)
+	}
 
 	// 设置路由
 	r := routes.SetupRouter(cfg)
