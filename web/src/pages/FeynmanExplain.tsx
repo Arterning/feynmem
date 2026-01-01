@@ -3,12 +3,14 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { knowledgeAPI, type KnowledgePoint } from '../api/knowledge';
 import { authAPI } from '../api/auth';
+import { reviewAPI } from '../api/review';
 
 export default function FeynmanExplain() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [nickname, setNickname] = useState('');
   const [knowledge, setKnowledge] = useState<KnowledgePoint | null>(null);
+  const [dueCount, setDueCount] = useState(0);
   const [explanation, setExplanation] = useState('');
   const [analyzing, setAnalyzing] = useState(false);
   const [result, setResult] = useState<any>(null);
@@ -20,12 +22,14 @@ export default function FeynmanExplain() {
 
   const fetchData = async () => {
     try {
-      const [user, kpData] = await Promise.all([
+      const [user, kpData, reviewStats] = await Promise.all([
         authAPI.getCurrentUser(),
         knowledgeAPI.get(parseInt(id!)),
+        reviewAPI.getStats(),
       ]);
       setNickname((user as any).nickname || (user as any).username);
       setKnowledge(kpData as any);
+      setDueCount((reviewStats as any).due || 0);
     } catch (error) {
       console.error('获取数据失败:', error);
       alert('知识点不存在');
@@ -79,7 +83,7 @@ export default function FeynmanExplain() {
   if (loading) {
     return (
       <div className="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
-        <Navbar nickname={nickname} />
+        <Navbar nickname={nickname} dueCount={dueCount} />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="text-center py-12">
             <div className="text-gray-500">加载中...</div>
@@ -95,7 +99,7 @@ export default function FeynmanExplain() {
 
   return (
     <div className="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
-      <Navbar nickname={nickname} />
+      <Navbar nickname={nickname} dueCount={dueCount} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Breadcrumb */}

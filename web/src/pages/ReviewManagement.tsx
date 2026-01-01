@@ -153,7 +153,7 @@ export default function ReviewManagement() {
 
   return (
     <div className="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
-      <Navbar nickname={nickname} />
+      <Navbar nickname={nickname} dueCount={stats.due || 0} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}

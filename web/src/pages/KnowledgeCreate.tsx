@@ -3,11 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { knowledgeAPI } from '../api/knowledge';
 import { authAPI } from '../api/auth';
+import { reviewAPI } from '../api/review';
 
 export default function KnowledgeCreate() {
   const navigate = useNavigate();
   const [nickname, setNickname] = useState('');
   const [categories, setCategories] = useState<string[]>([]);
+  const [dueCount, setDueCount] = useState(0);
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -23,12 +25,14 @@ export default function KnowledgeCreate() {
 
   const fetchData = async () => {
     try {
-      const [user, categoriesData] = await Promise.all([
+      const [user, categoriesData, reviewStats] = await Promise.all([
         authAPI.getCurrentUser(),
         knowledgeAPI.getCategories(),
+        reviewAPI.getStats(),
       ]);
       setNickname((user as any).nickname || (user as any).username);
       setCategories((categoriesData as any) || []);
+      setDueCount((reviewStats as any).due || 0);
     } catch (error) {
       console.error('获取数据失败:', error);
     }
@@ -63,7 +67,7 @@ export default function KnowledgeCreate() {
 
   return (
     <div className="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
-      <Navbar nickname={nickname} />
+      <Navbar nickname={nickname} dueCount={dueCount} />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}

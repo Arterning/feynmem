@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { knowledgeAPI, type KnowledgePoint } from '../api/knowledge';
 import { authAPI } from '../api/auth';
+import { reviewAPI } from '../api/review';
 
 export default function KnowledgeList() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -10,6 +11,7 @@ export default function KnowledgeList() {
   const [knowledge, setKnowledge] = useState<KnowledgePoint[]>([]);
   const [stats, setStats] = useState<any>({});
   const [categories, setCategories] = useState<string[]>([]);
+  const [dueCount, setDueCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
   const category = searchParams.get('category') || '';
@@ -21,16 +23,18 @@ export default function KnowledgeList() {
 
   const fetchData = async () => {
     try {
-      const [user, kpData, statsData, categoriesData] = await Promise.all([
+      const [user, kpData, statsData, categoriesData, reviewStats] = await Promise.all([
         authAPI.getCurrentUser(),
         knowledgeAPI.list({ category: category || undefined, status: status ? parseInt(status) : undefined }),
         knowledgeAPI.getStats(),
         knowledgeAPI.getCategories(),
+        reviewAPI.getStats(),
       ]);
       setNickname((user as any).nickname || (user as any).username);
       setKnowledge((kpData as any).knowledge || []);
       setStats(statsData);
       setCategories((categoriesData as any) || []);
+      setDueCount((reviewStats as any).due || 0);
     } catch (error) {
       console.error('获取数据失败:', error);
     } finally {
@@ -61,7 +65,7 @@ export default function KnowledgeList() {
 
   return (
     <div className="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
-      <Navbar nickname={nickname} />
+      <Navbar nickname={nickname} dueCount={dueCount} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}

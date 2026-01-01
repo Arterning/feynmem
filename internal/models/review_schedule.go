@@ -16,8 +16,8 @@ type ReviewSchedule struct {
 	UpdatedAt         time.Time  `gorm:"not null;default:CURRENT_TIMESTAMP" json:"updated_at"`
 
 	// 关联
-	KnowledgePoint KnowledgePoint  `gorm:"foreignKey:KnowledgePointID" json:"-"`
-	User           User            `gorm:"foreignKey:UserID" json:"-"`
+	KnowledgePoint *KnowledgePoint `gorm:"foreignKey:KnowledgePointID" json:"KnowledgePoint,omitempty"`
+	User           *User           `gorm:"foreignKey:UserID" json:"-"`
 	ReviewRecords  []ReviewRecord  `gorm:"foreignKey:ReviewScheduleID" json:"review_records,omitempty"`
 }
 

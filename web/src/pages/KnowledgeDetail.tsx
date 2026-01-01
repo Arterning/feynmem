@@ -11,6 +11,7 @@ export default function KnowledgeDetail() {
   const [nickname, setNickname] = useState('');
   const [knowledge, setKnowledge] = useState<KnowledgePoint | null>(null);
   const [schedules, setSchedules] = useState<ReviewSchedule[]>([]);
+  const [dueCount, setDueCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [uploadType, setUploadType] = useState<'text' | 'url' | 'file'>('text');
@@ -23,14 +24,16 @@ export default function KnowledgeDetail() {
 
   const fetchData = async () => {
     try {
-      const [user, kpData, schedulesData] = await Promise.all([
+      const [user, kpData, schedulesData, reviewStats] = await Promise.all([
         authAPI.getCurrentUser(),
         knowledgeAPI.get(parseInt(id!)),
         reviewAPI.getSchedulesByKnowledge(parseInt(id!)),
+        reviewAPI.getStats(),
       ]);
       setNickname((user as any).nickname || (user as any).username);
       setKnowledge(kpData as any);
       setSchedules((schedulesData as any).schedules || []);
+      setDueCount((reviewStats as any).due || 0);
     } catch (error) {
       console.error('获取数据失败:', error);
       alert('知识点不存在');
@@ -223,7 +226,7 @@ export default function KnowledgeDetail() {
   if (loading) {
     return (
       <div className="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
-        <Navbar nickname={nickname} />
+        <Navbar nickname={nickname} dueCount={dueCount} />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="text-center py-12">
             <div className="text-gray-500">加载中...</div>
@@ -239,7 +242,7 @@ export default function KnowledgeDetail() {
 
   return (
     <div className="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
-      <Navbar nickname={nickname} />
+      <Navbar nickname={nickname} dueCount={dueCount} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Breadcrumb */}

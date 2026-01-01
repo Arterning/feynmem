@@ -3,12 +3,14 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { knowledgeAPI, type KnowledgePoint } from '../api/knowledge';
 import { authAPI } from '../api/auth';
+import { reviewAPI } from '../api/review';
 
 export default function KnowledgeEdit() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [nickname, setNickname] = useState('');
   const [categories, setCategories] = useState<string[]>([]);
+  const [dueCount, setDueCount] = useState(0);
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -26,13 +28,15 @@ export default function KnowledgeEdit() {
 
   const fetchData = async () => {
     try {
-      const [user, kpData, categoriesData] = await Promise.all([
+      const [user, kpData, categoriesData, reviewStats] = await Promise.all([
         authAPI.getCurrentUser(),
         knowledgeAPI.get(parseInt(id!)),
         knowledgeAPI.getCategories(),
+        reviewAPI.getStats(),
       ]);
       setNickname((user as any).nickname || (user as any).username);
       setCategories((categoriesData as any) || []);
+      setDueCount((reviewStats as any).due || 0);
 
       const kp = kpData as any as KnowledgePoint;
       setFormData({
@@ -82,7 +86,7 @@ export default function KnowledgeEdit() {
   if (loading) {
     return (
       <div className="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
-        <Navbar nickname={nickname} />
+        <Navbar nickname={nickname} dueCount={dueCount} />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="text-center py-12">
             <div className="text-gray-500">加载中...</div>
@@ -94,7 +98,7 @@ export default function KnowledgeEdit() {
 
   return (
     <div className="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
-      <Navbar nickname={nickname} />
+      <Navbar nickname={nickname} dueCount={dueCount} />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Breadcrumb */}
