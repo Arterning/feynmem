@@ -5,7 +5,7 @@ import (
 	"log"
 
 	"feynmem/config"
-	"feynmem/internal/models"
+	// "feynmem/internal/models"
 
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -39,14 +39,14 @@ func Connect(cfg *config.Config) error {
 // AutoMigrate 自动迁移数据库表结构
 func AutoMigrate() error {
 	err := DB.AutoMigrate(
-		&models.User{},
-		&models.KnowledgePoint{},
-		&models.KnowledgeMaterial{},
-		&models.KnowledgeConcept{},
-		&models.FeynmanExplanation{},
-		&models.ReviewSchedule{},
-		&models.ReviewRecord{},
-		&models.SystemConfig{},
+		// &models.User{},
+		// &models.KnowledgePoint{},
+		// &models.KnowledgeMaterial{},
+		// &models.KnowledgeConcept{},
+		// &models.FeynmanExplanation{},
+		// &models.ReviewSchedule{},
+		// &models.ReviewRecord{},
+		// &models.SystemConfig{},
 	)
 
 	if err != nil {

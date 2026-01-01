@@ -3,11 +3,13 @@ package routes
 import (
 	"encoding/json"
 	"html/template"
+	"strings"
 
 	"feynmem/config"
 	"feynmem/internal/handlers"
 	"feynmem/internal/middleware"
 
+	"github.com/gin-contrib/cors"
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-contrib/sessions/cookie"
 	"github.com/gin-gonic/gin"
@@ -19,6 +21,17 @@ func SetupRouter(cfg *config.Config) *gin.Engine {
 	}
 
 	r := gin.Default()
+
+	// CORS 中间件
+	r.Use(cors.New(cors.Config{
+		AllowOriginFunc: func(origin string) bool {
+			return strings.HasPrefix(origin, "http://localhost:") || strings.HasPrefix(origin, "http://127.0.0.1:")
+		},
+		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowHeaders:     []string{"Origin", "Content-Type", "Accept", "Authorization"},
+		ExposeHeaders:    []string{"Content-Length"},
+		AllowCredentials: true,
+	}))
 
 	// Session 中间件
 	store := cookie.NewStore([]byte(cfg.Session.Secret))
@@ -146,25 +159,40 @@ func SetupRouter(cfg *config.Config) *gin.Engine {
 
 	// API 路由
 	api := r.Group("/api")
-	api.Use(middleware.AuthRequired())
 	{
-		// 知识点 CRUD
-		api.POST("/knowledge", knowledgeHandler.Create)
-		api.PUT("/knowledge/:id", knowledgeHandler.Update)
-		api.DELETE("/knowledge/:id", knowledgeHandler.Delete)
+		// 认证 API（无需登录）
+		auth := api.Group("/auth")
+		{
+			auth.POST("/register", authHandler.RegisterJSON)
+			auth.POST("/login", authHandler.LoginJSON)
+			auth.POST("/logout", authHandler.LogoutJSON)
+			auth.GET("/me", middleware.AuthRequired(), authHandler.GetCurrentUserJSON)
+		}
+
+		// 需要认证的 API
+		apiAuth := api.Use(middleware.AuthRequired())
+
+		// 知识点 API
+		apiAuth.GET("/knowledge", knowledgeHandler.ListJSON)
+		apiAuth.GET("/knowledge/stats", knowledgeHandler.GetStatsJSON)
+		apiAuth.GET("/knowledge/categories", knowledgeHandler.GetCategoriesJSON)
+		apiAuth.GET("/knowledge/:id", knowledgeHandler.GetJSON)
+		apiAuth.POST("/knowledge", knowledgeHandler.Create)
+		apiAuth.PUT("/knowledge/:id", knowledgeHandler.Update)
+		apiAuth.DELETE("/knowledge/:id", knowledgeHandler.Delete)
 
 		// 素材管理
-		api.POST("/knowledge/:id/materials", knowledgeHandler.UploadMaterial)
-		api.DELETE("/materials/:materialId", knowledgeHandler.DeleteMaterial)
+		apiAuth.POST("/knowledge/:id/materials", knowledgeHandler.UploadMaterial)
+		apiAuth.DELETE("/materials/:materialId", knowledgeHandler.DeleteMaterial)
 
 		// 概念管理
-		api.POST("/concepts", knowledgeHandler.CreateConcept)
-		api.PUT("/concepts/:conceptId", knowledgeHandler.UpdateConcept)
-		api.DELETE("/concepts/:conceptId", knowledgeHandler.DeleteConcept)
+		apiAuth.POST("/concepts", knowledgeHandler.CreateConcept)
+		apiAuth.PUT("/concepts/:conceptId", knowledgeHandler.UpdateConcept)
+		apiAuth.DELETE("/concepts/:conceptId", knowledgeHandler.DeleteConcept)
 
 		// 费曼复述 API
-		api.POST("/feynman/explain", feynmanHandler.CreateExplanation)
-		api.DELETE("/feynman/:id", feynmanHandler.DeleteExplanation)
+		apiAuth.POST("/feynman/explain", feynmanHandler.CreateExplanation)
+		apiAuth.DELETE("/feynman/:id", feynmanHandler.DeleteExplanation)
 	}
 
 	return r
