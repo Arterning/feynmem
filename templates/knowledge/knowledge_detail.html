@@ -1,0 +1,391 @@
+{{ define "content" }}
+{{ template "navbar" . }}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="flex justify-between items-start mb-6">
+        <div class="flex-1">
+            <div class="flex items-center gap-3 mb-2">
+                <h2 class="text-3xl font-bold text-gray-900">{{ .Knowledge.Title }}</h2>
+                {{ if eq .Knowledge.Status 1 }}
+                <span class="px-3 py-1 text-sm font-medium bg-yellow-100 text-yellow-800 rounded">学习中</span>
+                {{ else if eq .Knowledge.Status 2 }}
+                <span class="px-3 py-1 text-sm font-medium bg-green-100 text-green-800 rounded">已掌握</span>
+                {{ else if eq .Knowledge.Status 3 }}
+                <span class="px-3 py-1 text-sm font-medium bg-red-100 text-red-800 rounded">需加强</span>
+                {{ end }}
+            </div>
+            {{ if .Knowledge.Description }}
+            <p class="text-gray-600">{{ .Knowledge.Description }}</p>
+            {{ end }}
+            <div class="flex items-center gap-4 text-sm text-gray-500 mt-2">
+                <span>分类：{{ if .Knowledge.Category }}{{ .Knowledge.Category }}{{ else }}未分类{{ end }}</span>
+                <span>难度：{{ .Knowledge.Difficulty }}/5</span>
+                <span>创建于 {{ .Knowledge.CreatedAt.Format "2006-01-02 15:04" }}</span>
+            </div>
+        </div>
+        <div class="flex gap-2">
+            <a href="/knowledge/{{ .Knowledge.ID }}/edit" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                编辑
+            </a>
+            <a href="/knowledge" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                返回列表
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Main Content -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Original Content -->
+            {{ if .Knowledge.OriginalContent }}
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">原始内容</h3>
+                <div class="prose max-w-none">
+                    <pre class="whitespace-pre-wrap text-sm bg-gray-50 p-4 rounded-lg">{{ .Knowledge.OriginalContent }}</pre>
+                </div>
+            </div>
+            {{ end }}
+
+            <!-- Materials -->
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold text-gray-900">学习素材</h3>
+                    <button onclick="showUploadModal()" class="text-indigo-600 hover:text-indigo-700 text-sm font-medium">
+                        + 添加素材
+                    </button>
+                </div>
+
+                <div id="materialsList" class="space-y-3">
+                    {{ if .Knowledge.Materials }}
+                        {{ range .Knowledge.Materials }}
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <div class="flex items-center gap-3">
+                                {{ if eq .MaterialType "text" }}
+                                <svg class="h-5 w-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                </svg>
+                                <span class="text-sm text-gray-900">文本内容</span>
+                                {{ else if eq .MaterialType "url" }}
+                                <svg class="h-5 w-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                                </svg>
+                                <a href="{{ .URL }}" target="_blank" class="text-sm text-indigo-600 hover:underline">{{ .URL }}</a>
+                                {{ else }}
+                                <svg class="h-5 w-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                                </svg>
+                                <a href="/{{ .FilePath }}" target="_blank" class="text-sm text-gray-900 hover:text-indigo-600">{{ .FileName }}</a>
+                                {{ end }}
+                            </div>
+                            <button onclick="deleteMaterial({{ .ID }})" class="text-red-600 hover:text-red-700">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                </svg>
+                            </button>
+                        </div>
+                        {{ end }}
+                    {{ else }}
+                    <p class="text-gray-500 text-sm text-center py-4">暂无学习素材</p>
+                    {{ end }}
+                </div>
+            </div>
+
+            <!-- Concepts Breakdown -->
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold text-gray-900">知识点拆解</h3>
+                </div>
+
+                <!-- Tabs -->
+                <div class="border-b border-gray-200 mb-4">
+                    <nav class="-mb-px flex space-x-6">
+                        <button onclick="switchTab('core')" id="tab-core" class="tab-button border-b-2 border-indigo-600 text-indigo-600 py-2 px-1 text-sm font-medium">
+                            核心概念
+                        </button>
+                        <button onclick="switchTab('keyword')" id="tab-keyword" class="tab-button border-b-2 border-transparent text-gray-500 hover:text-gray-700 py-2 px-1 text-sm font-medium">
+                            关键词
+                        </button>
+                        <button onclick="switchTab('logic')" id="tab-logic" class="tab-button border-b-2 border-transparent text-gray-500 hover:text-gray-700 py-2 px-1 text-sm font-medium">
+                            逻辑关系
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Tab Content -->
+                <div id="concepts-container">
+                    <div id="core-concepts" class="concept-tab-content">
+                        <div id="core-list" class="space-y-2 mb-4"></div>
+                        <button onclick="addConcept('core_concept')" class="w-full py-2 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-indigo-500 hover:text-indigo-600 transition-colors">
+                            + 添加核心概念
+                        </button>
+                    </div>
+
+                    <div id="keyword-concepts" class="concept-tab-content hidden">
+                        <div id="keyword-list" class="space-y-2 mb-4"></div>
+                        <button onclick="addConcept('keyword')" class="w-full py-2 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-indigo-500 hover:text-indigo-600 transition-colors">
+                            + 添加关键词
+                        </button>
+                    </div>
+
+                    <div id="logic-concepts" class="concept-tab-content hidden">
+                        <div id="logic-list" class="space-y-2 mb-4"></div>
+                        <button onclick="addConcept('logic')" class="w-full py-2 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-indigo-500 hover:text-indigo-600 transition-colors">
+                            + 添加逻辑关系
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="space-y-6">
+            <!-- Quick Actions -->
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">快速操作</h3>
+                <div class="space-y-2">
+                    <button class="w-full px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm">
+                        开始费曼复述
+                    </button>
+                    <button class="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors text-sm">
+                        查看复习计划
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">学习统计</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">总复习次数</span>
+                        <span class="text-sm font-semibold text-gray-900">{{ .Knowledge.TotalReviews }}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">完成复习</span>
+                        <span class="text-sm font-semibold text-gray-900">{{ .Knowledge.CompletedReviews }}</span>
+                    </div>
+                    {{ if .Knowledge.FirstLearnedAt }}
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">首次学习</span>
+                        <span class="text-sm font-semibold text-gray-900">{{ .Knowledge.FirstLearnedAt.Format "2006-01-02" }}</span>
+                    </div>
+                    {{ end }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upload Modal -->
+<div id="uploadModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">添加学习素材</h3>
+
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">素材类型</label>
+                <select id="materialType" class="w-full rounded-lg border-gray-300 focus:ring-indigo-500 focus:border-indigo-500">
+                    <option value="text">文本内容</option>
+                    <option value="url">URL链接</option>
+                    <option value="image">图片</option>
+                    <option value="pdf">PDF</option>
+                    <option value="audio">音频</option>
+                    <option value="video">视频</option>
+                </select>
+            </div>
+
+            <div id="textInput" class="upload-input">
+                <label class="block text-sm font-medium text-gray-700 mb-1">文本内容</label>
+                <textarea id="textContent" rows="4" class="w-full rounded-lg border-gray-300 focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+            </div>
+
+            <div id="urlInput" class="upload-input hidden">
+                <label class="block text-sm font-medium text-gray-700 mb-1">URL 地址</label>
+                <input type="url" id="urlContent" class="w-full rounded-lg border-gray-300 focus:ring-indigo-500 focus:border-indigo-500" placeholder="https://">
+            </div>
+
+            <div id="fileInput" class="upload-input hidden">
+                <label class="block text-sm font-medium text-gray-700 mb-1">选择文件</label>
+                <input type="file" id="fileContent" class="w-full">
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-3 mt-6">
+            <button onclick="hideUploadModal()" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                取消
+            </button>
+            <button onclick="uploadMaterial()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
+                添加
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+const knowledgeId = {{ .Knowledge.ID }};
+let concepts = {{ .Knowledge.Concepts | json }};
+
+// Load concepts
+$(document).ready(function() {
+    loadConcepts();
+});
+
+function loadConcepts() {
+    const coreConcepts = concepts.filter(c => c.concept_type === 'core_concept');
+    const keywords = concepts.filter(c => c.concept_type === 'keyword');
+    const logics = concepts.filter(c => c.concept_type === 'logic');
+
+    renderConcepts('core-list', coreConcepts);
+    renderConcepts('keyword-list', keywords);
+    renderConcepts('logic-list', logics);
+}
+
+function renderConcepts(listId, items) {
+    const $list = $('#' + listId);
+    $list.empty();
+
+    items.forEach(concept => {
+        $list.append(`
+            <div class="flex items-center gap-2 p-3 bg-gray-50 rounded-lg">
+                <input type="text" value="${concept.content}"
+                       onchange="updateConcept(${concept.id}, this.value)"
+                       class="flex-1 border-0 bg-transparent focus:ring-0 text-sm">
+                <button onclick="deleteConcept(${concept.id})" class="text-red-600 hover:text-red-700">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+        `);
+    });
+}
+
+function switchTab(type) {
+    $('.tab-button').removeClass('border-indigo-600 text-indigo-600').addClass('border-transparent text-gray-500');
+    $('#tab-' + type).removeClass('border-transparent text-gray-500').addClass('border-indigo-600 text-indigo-600');
+
+    $('.concept-tab-content').addClass('hidden');
+    $('#' + type + '-concepts').removeClass('hidden');
+}
+
+function addConcept(type) {
+    const content = prompt('请输入内容：');
+    if (!content) return;
+
+    $.ajax({
+        url: '/api/concepts',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+            knowledge_point_id: knowledgeId,
+            concept_type: type,
+            content: content
+        }),
+        success: function(response) {
+            if (response.success) {
+                concepts.push(response.concept);
+                loadConcepts();
+            }
+        }
+    });
+}
+
+function updateConcept(id, content) {
+    $.ajax({
+        url: '/api/concepts/' + id,
+        method: 'PUT',
+        contentType: 'application/json',
+        data: JSON.stringify({
+            concept_type: concepts.find(c => c.id === id).concept_type,
+            content: content
+        })
+    });
+}
+
+function deleteConcept(id) {
+    if (!confirm('确定要删除吗？')) return;
+
+    $.ajax({
+        url: '/api/concepts/' + id,
+        method: 'DELETE',
+        success: function(response) {
+            if (response.success) {
+                concepts = concepts.filter(c => c.id !== id);
+                loadConcepts();
+            }
+        }
+    });
+}
+
+// Material upload
+function showUploadModal() {
+    $('#uploadModal').removeClass('hidden').addClass('flex');
+}
+
+function hideUploadModal() {
+    $('#uploadModal').addClass('hidden').removeClass('flex');
+}
+
+$('#materialType').on('change', function() {
+    const type = $(this).val();
+    $('.upload-input').addClass('hidden');
+
+    if (type === 'text') {
+        $('#textInput').removeClass('hidden');
+    } else if (type === 'url') {
+        $('#urlInput').removeClass('hidden');
+    } else {
+        $('#fileInput').removeClass('hidden');
+    }
+});
+
+function uploadMaterial() {
+    const type = $('#materialType').val();
+    const formData = new FormData();
+    formData.append('material_type', type);
+
+    if (type === 'text') {
+        formData.append('content', $('#textContent').val());
+    } else if (type === 'url') {
+        formData.append('url', $('#urlContent').val());
+    } else {
+        const file = $('#fileContent')[0].files[0];
+        if (!file) {
+            alert('请选择文件');
+            return;
+        }
+        formData.append('file', file);
+    }
+
+    $.ajax({
+        url: '/api/knowledge/' + knowledgeId + '/materials',
+        method: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function(response) {
+            if (response.success) {
+                location.reload();
+            } else {
+                alert('上传失败：' + response.error);
+            }
+        }
+    });
+}
+
+function deleteMaterial(id) {
+    if (!confirm('确定要删除这个素材吗？')) return;
+
+    $.ajax({
+        url: '/api/materials/' + id,
+        method: 'DELETE',
+        success: function(response) {
+            if (response.success) {
+                location.reload();
+            }
+        }
+    });
+}
+</script>
+{{ end }}

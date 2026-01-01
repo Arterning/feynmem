@@ -1,0 +1,82 @@
+{{ define "content" }}
+<div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8 fade-in">
+        <!-- Logo and Title -->
+        <div class="text-center">
+            <h1 class="text-4xl font-bold text-indigo-600 mb-2">FeynMem</h1>
+            <p class="text-gray-600">费曼学习记忆平台</p>
+            <h2 class="mt-6 text-2xl font-semibold text-gray-900">创建新账户</h2>
+        </div>
+
+        <!-- Error Message -->
+        {{ if .Error }}
+        <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded fade-in">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-red-500" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm text-red-700">{{ .Error }}</p>
+                </div>
+            </div>
+        </div>
+        {{ end }}
+
+        <!-- Register Form -->
+        <form class="mt-8 space-y-6 bg-white p-8 rounded-lg shadow-md" action="/register" method="POST">
+            <div class="space-y-4">
+                <div>
+                    <label for="username" class="block text-sm font-medium text-gray-700 mb-1">用户名</label>
+                    <input id="username" name="username" type="text" required
+                           class="appearance-none rounded-lg relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition-all"
+                           placeholder="3-50个字符"
+                           value="{{ .Username }}"
+                           minlength="3" maxlength="50">
+                    <p class="mt-1 text-xs text-gray-500">用于登录和显示，3-50个字符</p>
+                </div>
+
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700 mb-1">邮箱地址</label>
+                    <input id="email" name="email" type="email" required
+                           class="appearance-none rounded-lg relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition-all"
+                           placeholder="your@email.com"
+                           value="{{ .Email }}">
+                </div>
+
+                <div>
+                    <label for="nickname" class="block text-sm font-medium text-gray-700 mb-1">昵称（可选）</label>
+                    <input id="nickname" name="nickname" type="text"
+                           class="appearance-none rounded-lg relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition-all"
+                           placeholder="显示名称"
+                           value="{{ .Nickname }}"
+                           maxlength="50">
+                    <p class="mt-1 text-xs text-gray-500">留空则使用用户名</p>
+                </div>
+
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-1">密码</label>
+                    <input id="password" name="password" type="password" required
+                           class="appearance-none rounded-lg relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition-all"
+                           placeholder="至少6个字符"
+                           minlength="6">
+                    <p class="mt-1 text-xs text-gray-500">至少6个字符</p>
+                </div>
+            </div>
+
+            <div>
+                <button type="submit"
+                        class="group relative w-full flex justify-center py-2.5 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all transform hover:scale-[1.02]">
+                    注册
+                </button>
+            </div>
+
+            <div class="text-center">
+                <span class="text-sm text-gray-600">已有账户？</span>
+                <a href="/login" class="text-sm font-medium text-indigo-600 hover:text-indigo-500 ml-1 transition-colors">立即登录</a>
+            </div>
+        </form>
+    </div>
+</div>
+{{ end }}
