@@ -18,7 +18,7 @@ func (h *HomeHandler) ShowHomePage(c *gin.Context) {
 	nickname := session.Get("nickname")
 	username := session.Get("username")
 
-	c.HTML(http.StatusOK, "home.html", gin.H{
+	c.HTML(http.StatusOK, "base", gin.H{
 		"Title":    "首页 - FeynMem",
 		"Nickname": nickname,
 		"Username": username,

@@ -49,7 +49,7 @@ func (h *FeynmanHandler) ShowFeynmanPage(c *gin.Context) {
 	// 获取历史复述记录
 	explanations, _ := h.feynmanService.GetByKnowledgePoint(kpID, userID)
 
-	c.HTML(http.StatusOK, "feynman_explain.html", gin.H{
+	c.HTML(http.StatusOK, "base", gin.H{
 		"Title":        "费曼复述 - " + kp.Title,
 		"Nickname":     session.Get("nickname"),
 		"Knowledge":    kp,
@@ -105,7 +105,7 @@ func (h *FeynmanHandler) ShowExplanationDetail(c *gin.Context) {
 	// 获取知识点信息
 	kp, _ := h.knowledgeService.GetByID(explanation.KnowledgePointID, userID)
 
-	c.HTML(http.StatusOK, "feynman_detail.html", gin.H{
+	c.HTML(http.StatusOK, "base", gin.H{
 		"Title":       "复述详情 - FeynMem",
 		"Nickname":    session.Get("nickname"),
 		"Explanation": explanation,
@@ -140,7 +140,7 @@ func (h *FeynmanHandler) ShowHistoryPage(c *gin.Context) {
 		return
 	}
 
-	c.HTML(http.StatusOK, "feynman_history.html", gin.H{
+	c.HTML(http.StatusOK, "base", gin.H{
 		"Title":        "复述历史 - FeynMem",
 		"Nickname":     session.Get("nickname"),
 		"Explanations": explanations,

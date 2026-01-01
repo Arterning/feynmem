@@ -103,8 +103,8 @@ func SetupRouter(cfg *config.Config) *gin.Engine {
 		},
 	})
 
-	// 加载 HTML 模板
-	r.LoadHTMLGlob("templates/**/*")
+	// 加载 HTML 模板 - 使用 Glob 模式支持模板继承
+	r.LoadHTMLGlob("templates/**/*.html")
 
 	// 静态文件
 	r.Static("/static", "./static")

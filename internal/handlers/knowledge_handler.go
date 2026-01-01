@@ -55,7 +55,7 @@ func (h *KnowledgeHandler) ShowListPage(c *gin.Context) {
 	categories, _ := h.knowledgeService.GetCategories(userID)
 	stats, _ := h.knowledgeService.GetStats(userID)
 
-	c.HTML(http.StatusOK, "knowledge_list.html", gin.H{
+	c.HTML(http.StatusOK, "base", gin.H{
 		"Title":      "知识点管理 - FeynMem",
 		"Nickname":   session.Get("nickname"),
 		"Knowledge":  kps,
@@ -75,7 +75,7 @@ func (h *KnowledgeHandler) ShowCreatePage(c *gin.Context) {
 
 	categories, _ := h.knowledgeService.GetCategories(userID)
 
-	c.HTML(http.StatusOK, "knowledge_create.html", gin.H{
+	c.HTML(http.StatusOK, "base", gin.H{
 		"Title":      "添加知识点 - FeynMem",
 		"Nickname":   session.Get("nickname"),
 		"Categories": categories,
@@ -116,7 +116,7 @@ func (h *KnowledgeHandler) ShowDetailPage(c *gin.Context) {
 		return
 	}
 
-	c.HTML(http.StatusOK, "knowledge_detail.html", gin.H{
+	c.HTML(http.StatusOK, "base", gin.H{
 		"Title":     kp.Title + " - FeynMem",
 		"Nickname":  session.Get("nickname"),
 		"Knowledge": kp,
@@ -140,7 +140,7 @@ func (h *KnowledgeHandler) ShowEditPage(c *gin.Context) {
 
 	categories, _ := h.knowledgeService.GetCategories(userID)
 
-	c.HTML(http.StatusOK, "knowledge_edit.html", gin.H{
+	c.HTML(http.StatusOK, "base", gin.H{
 		"Title":      "编辑知识点 - FeynMem",
 		"Nickname":   session.Get("nickname"),
 		"Knowledge":  kp,
